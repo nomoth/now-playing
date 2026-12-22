@@ -13,7 +13,7 @@ It only works with Spotify, and has no playback controls.
 
 ## Requirements
 
-- macOS 11.0+, or macOS 26+ for the spectrum analyzer
+- macOS 13.0+, or macOS 26+ for the spectrum analyzer
 - Spotify installed
 - Xcode or the Command Line Tools, to build
 

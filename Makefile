@@ -6,7 +6,9 @@ RESOURCES_DIR = $(CONTENTS_DIR)/Resources
 
 # Same minimum as LSMinimumSystemVersion in Info.plist. Without an explicit target,
 # swiftc targets the macOS version of the build machine.
-MIN_MACOS = 11.0
+# DECISION: macOS 13 is the oldest supported version.
+# Login items need no fallback from there (SMAppService), and the macOS 27 SDK no longer supports targeting macOS 11.
+MIN_MACOS = 13.0
 ARCH := $(shell uname -m)
 
 # DECISION: debug builds get their own bundle ID and name, apart from the installed app.

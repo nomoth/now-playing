@@ -148,19 +148,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     
     @objc private func toggleAutoStart() {
-        if #available(macOS 13.0, *) {
-            toggleLoginItem(SMAppService.mainApp)
-        } else if isAutoStartEnabled() {
-            UserDefaults.standard.set(false, forKey: "autoStartEnabled")
-            showManualInstructions(enable: false)
-        } else {
-            UserDefaults.standard.set(true, forKey: "autoStartEnabled")
-            showManualInstructions(enable: true)
-        }
-    }
-
-    @available(macOS 13.0, *)
-    private func toggleLoginItem(_ service: SMAppService) {
+        let service = SMAppService.mainApp
         var failure: Error?
         do {
             if service.status == .enabled {
@@ -203,29 +191,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return alert.runModal()
     }
 
-    private func showManualInstructions(enable: Bool) {
-        let alert = NSAlert()
-        alert.alertStyle = .informational
-        
-        if enable {
-            alert.messageText = "Auto-start enabled"
-            alert.informativeText = "To enable auto-start on your macOS version, add NowPlaying.app to System Preferences > Users & Groups > Login Items."
-        } else {
-            alert.messageText = "Auto-start disabled"
-            alert.informativeText = "Don't forget to remove NowPlaying.app from login items in System Preferences."
-        }
-        
-        alert.addButton(withTitle: "OK")
-        showAlert(alert)
-    }
-    
-    private func isAutoStartEnabled() -> Bool {        
-        if #available(macOS 13.0, *) {
-            return SMAppService.mainApp.status == .enabled
-        } else {
-            // For older versions, use UserDefaults as fallback
-            return UserDefaults.standard.bool(forKey: "autoStartEnabled")
-        }
+    private func isAutoStartEnabled() -> Bool {
+        SMAppService.mainApp.status == .enabled
     }
     
     func applicationWillTerminate(_ aNotification: Notification) {

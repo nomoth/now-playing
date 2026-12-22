@@ -35,7 +35,7 @@ import PackageDescription
 let package = Package(
     name: "NowPlaying",
     platforms: [
-        .macOS(.v11)
+        .macOS(.v13)
     ],
     products: [
         .library(
