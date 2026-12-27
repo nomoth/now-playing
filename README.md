@@ -25,9 +25,14 @@ cd now-playing
 make run
 ```
 
-### Keeping the Spotify permission across rebuilds
+### Keeping the Spotify permission and Start at Login across rebuilds
 
-macOS ties the permission to control Spotify to the app's code signature. The app is signed ad hoc by default, and that signature changes with every build, so macOS may ask for the permission again after a rebuild. To avoid that, sign with a stable identity:
+The app is signed ad hoc by default, and that signature changes with every build. After a rebuild:
+
+- macOS may ask again for the permission to control Spotify, which it ties to the signature.
+- Start at Login may fail with "Operation not permitted" if System Settings > General > Login Items still lists an earlier build. Remove that entry, reopen NowPlaying and turn the option on again.
+
+To avoid both, sign with a stable identity:
 
 1. In Keychain Access, choose Keychain Access > Certificate Assistant > Create a Certificate…
 2. Name it, for example `NowPlaying Dev`, with Identity Type *Self Signed Root* and Certificate Type *Code Signing*.

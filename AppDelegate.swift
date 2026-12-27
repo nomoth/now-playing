@@ -149,9 +149,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     
     @objc private func toggleAutoStart() {
         let service = SMAppService.mainApp
+        let isEnabled = service.status == .enabled
         var failure: Error?
         do {
-            if service.status == .enabled {
+            if isEnabled {
                 try service.unregister()
             } else {
                 try service.register()
@@ -166,22 +167,35 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             let alert = NSAlert()
             alert.messageText = "Allow NowPlaying to start at login"
             alert.informativeText = "macOS needs your approval: turn NowPlaying on in System Settings > General > Login Items."
-            alert.addButton(withTitle: "Open System Settings")
-            alert.addButton(withTitle: "Cancel")
-            if showAlert(alert) == .alertFirstButtonReturn {
-                SMAppService.openSystemSettingsLoginItems()
-            }
+            showLoginItemsAlert(alert)
         } else if let failure = failure {
             let alert = NSAlert()
             alert.alertStyle = .warning
-            alert.messageText = "Couldn't change Start at Login"
-            alert.informativeText = failure.localizedDescription
-            showAlert(alert)
+            if isEnabled {
+                alert.messageText = "Couldn't turn off Start at Login"
+                alert.informativeText = "Remove NowPlaying in System Settings > General > Login Items instead.\n\n"
+                    + failure.localizedDescription
+            } else {
+                // The entry of a build with another signature makes register() fail with only "Operation not permitted"
+                alert.messageText = "Couldn't turn on Start at Login"
+                alert.informativeText = "An entry from another build of NowPlaying may be in the way. If NowPlaying is listed in "
+                    + "System Settings > General > Login Items, remove it, reopen NowPlaying and try again.\n\n"
+                    + failure.localizedDescription
+            }
+            showLoginItemsAlert(alert)
+        }
+    }
+
+    /// Shows an alert about something the user can fix in the Login Items settings, with a button that opens them.
+    private func showLoginItemsAlert(_ alert: NSAlert) {
+        alert.addButton(withTitle: "Open System Settings")
+        alert.addButton(withTitle: "Cancel")
+        if showAlert(alert) == .alertFirstButtonReturn {
+            SMAppService.openSystemSettingsLoginItems()
         }
     }
 
     /// Brings this menu bar app to the front first: an inactive app's alert can open behind other windows.
-    @discardableResult
     private func showAlert(_ alert: NSAlert) -> NSApplication.ModalResponse {
         if #available(macOS 14.0, *) {
             NSApp.activate()
